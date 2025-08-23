@@ -15,11 +15,6 @@
   "installCommand": "pnpm install",
   "buildCommand": "pnpm --filter @delivery-tracker/server build-with-deps",
   "outputDirectory": "packages/server/dist",
-  "functions": {
-    "packages/server/dist/index.js": {
-      "maxDuration": 30
-    }
-  },
   "env": {
     "NODE_ENV": "production"
   }
