@@ -2,14 +2,21 @@
   "version": 2,
   "builds": [
     {
-      "src": "packages/server/dist/index.js",
-      "use": "@vercel/node"
+      "src": "packages/server/package.json",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": [
+          "packages/api/dist/**",
+          "packages/core/dist/**",
+          "packages/server/dist/**"
+        ]
+      }
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "/packages/server/dist/index.js"
+      "dest": "packages/server/dist/index.js"
     }
   ],
   "installCommand": "pnpm install",

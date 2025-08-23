@@ -4,7 +4,6 @@
     "pnpm": ">=8"
   },
   "scripts": {
-    "start": "pnpm --filter @delivery-tracker/server start",
     "build:all": "pnpm run build:core && pnpm run build:api && pnpm run build:server",
     "build:core": "pnpm --filter @delivery-tracker/core build",
     "build:api": "pnpm --filter @delivery-tracker/api build",
