@@ -3,6 +3,12 @@
     "node": ">=18",
     "pnpm": ">=8"
   },
+  "scripts": {
+    "build:all": "pnpm run build:core && pnpm run build:api && pnpm run build:server",
+    "build:core": "pnpm --filter @delivery-tracker/core build",
+    "build:api": "pnpm --filter @delivery-tracker/api build",
+    "build:server": "pnpm --filter @delivery-tracker/server build"
+  },
   "devDependencies": {
     "@types/node": "^18.16.0",
     "@typescript-eslint/eslint-plugin": "^5.59.0",

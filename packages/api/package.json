@@ -7,7 +7,7 @@
   },
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "graphql-codegen && tsc -p . && cp src/schema/schema.graphql dist/schema/schema.graphql",
+    "build": "graphql-codegen && tsc -p . && node -e \"require('fs').copyFileSync('src/schema/schema.graphql', 'dist/schema/schema.graphql')\"",
     "build-with-deps": "pnpm --filter '@delivery-tracker/core' build-with-deps && pnpm build"
   },
   "dependencies": {
