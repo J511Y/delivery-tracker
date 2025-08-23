@@ -1,6 +1,6 @@
 import type * as winston from "winston";
 import { ApolloServer } from "@apollo/server";
-import { startStandaloneServer } from "@apollo/server/standalone";
+import { expressMiddleware } from "@apollo/server/express4";
 import {
   ApolloServerErrorCode,
   unwrapResolverError,
@@ -11,6 +11,8 @@ import {
   logger as coreLogger,
 } from "@delivery-tracker/core";
 import { initLogger } from "./logger";
+import express from "express";
+import cors from "cors";
 
 const serverRootLogger: winston.Logger = coreLogger.rootLogger.child({
   module: "server",
@@ -69,25 +71,45 @@ const server = new ApolloServer({
   },
 });
 
-async function main(): Promise<void> {
-  const carrierRegistry = new DefaultCarrierRegistry();
-  await carrierRegistry.init();
+// Vercel 서버리스 환경을 위한 전역 변수
+let carrierRegistry: DefaultCarrierRegistry | null = null;
 
-  const appContext: AppContext = {
-    carrierRegistry,
-  };
+// 서버리스 함수 핸들러
+async function createHandler() {
+  // 초기화가 안되어 있으면 수행
+  if (!carrierRegistry) {
+    carrierRegistry = new DefaultCarrierRegistry();
+    await carrierRegistry.init();
+    initLogger();
+  }
 
-  const { url } = await startStandaloneServer(server, {
-    context: async ({ req, res }) => ({
-      appContext,
-    }),
-  });
-  serverRootLogger.info(`🚀 Server ready at ${url}`);
+  const app = express();
+  
+  // CORS 및 JSON 파싱 미들웨어 설정
+  app.use(cors());
+  app.use(express.json());
+
+  // Apollo Server 시작
+  await server.start();
+
+  // GraphQL 엔드포인트 설정
+  app.use(
+    "/",
+    expressMiddleware(server, {
+      context: async ({ req, res }) => {
+        const appContext: AppContext = {
+          carrierRegistry: carrierRegistry!,
+        };
+        return { appContext };
+      },
+    })
+  );
+
+  return app;
 }
 
-initLogger();
-main().catch((err) => {
-  serverRootLogger.error("Uncaught error", {
-    error: err,
-  });
-});
+// Vercel 서버리스 함수로 export
+export default async function handler(req: any, res: any) {
+  const app = await createHandler();
+  return app(req, res);
+}
