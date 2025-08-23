@@ -1,0 +1,30 @@
+# 개발 관련 파일들
+.devcontainer/
+.vscode/
+.github/
+
+# 테스트 및 예제
+examples/
+packages/*/src/
+packages/cli/
+*.test.*
+*.spec.*
+
+# 설정 파일들
+.eslintrc.js
+jest.config.js
+tsconfig*.json
+codegen.ts
+
+# 문서
+README.md
+LICENSE
+
+# 로그 및 임시 파일
+*.log
+.DS_Store
+Thumbs.db
+
+# 소스 코드 (빌드된 파일만 배포)
+packages/*/src/
+!packages/*/dist/
