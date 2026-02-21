@@ -60,7 +60,21 @@ export class E3SocketClient {
       throw new Error('E3 socket is not connected');
     }
 
-    const message = typeof data === 'string' ? data : JSON.stringify(data);
+    const isArrayBuffer = typeof ArrayBuffer !== 'undefined' && data instanceof ArrayBuffer;
+    const isArrayBufferView =
+      typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView && ArrayBuffer.isView(data);
+    const isBlob = typeof Blob !== 'undefined' && data instanceof Blob;
+
+    let message;
+    if (typeof data === 'string' || isArrayBuffer || isArrayBufferView || isBlob) {
+      message = data;
+    } else {
+      message = JSON.stringify(data);
+      if (typeof message !== 'string') {
+        throw new Error('E3 payload must be serializable');
+      }
+    }
+
     this.socket.send(message);
   }
 
